@@ -3400,7 +3400,7 @@ describe('Gun', function(){
 				check[data] = true;
 				if(check.alicethezombie && check.bobthezombie){
 					if(done.c){return}done.c=1;
-					setTimeout(function(){ nopasstun(done, gun) },9);
+					setTimeout(function(){ nopasstun(done, gun) },99);
 				}
 			});
 			//console.debug.i=1;console.log("--------------");
@@ -3768,6 +3768,26 @@ describe('Gun', function(){
 			gun.get('c/p/c').get('a').put('lol', function(ack){
 				nopasstun(done, gun);
 			});
+		});
+
+		it('Resume reads after put error', function(done){
+			var gun = Gun();
+
+			gun.get('r/r/a/p/e').put({a: 1});
+			setTimeout(function(){
+				gun.get('r/r/a/p/e').get('a').get('b').get('c').put([], function(ack){
+					expect(ack.err).to.be.ok();
+					expect(ack.err.toLowerCase().indexOf('array') >= 0).to.be.ok();
+					expect(ack.err.toLowerCase().indexOf('a.b.c') >= 0).to.be.ok();
+					setTimeout(function(){
+						gun.get('r/r/a/p/e').once(function(data){
+							expect(data.a).to.be(1);
+							//console.log("data!", data);
+							nopasstun(done, gun);
+						});
+					},50);
+				});
+			},100)
 		});
 
 		it('Multiple subscribes should trigger', function(done){
