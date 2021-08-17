@@ -29,13 +29,13 @@
 			var gun = Gun(location.origin + '/gun');
 			var ref = gun.get('example/json/data');
 			$('#form').onsubmit = function(e){
-				return ref.path( clean($('#field').value) ).put("value"), false; // add a new field, and cancel the form submit.
+				return ref.get( clean($('#field').value) ).put("value"), false; // add a new field, and cancel the form submit.
 			}
 			document.onkeyup = function(e){
 				if(!e || !e.target){ return } // ignore if no element!
 				if(!e.target.attributes.contenteditable){ return } // ignore if element content isn't editable!
 				console.log("save to", e.target.previousElementSibling.innerHTML, ":", e.target.innerHTML);
-				ref.path(clean(e.target.previousElementSibling.innerHTML)) // grab the label, which is in the previous element.
+				ref.get(clean(e.target.previousElementSibling.innerHTML)) // grab the label, which is in the previous element.
 				   .put( clean(e.target.innerHTML) ); // insert the value of the text in the current element.
 			}
 			ref.on(function(json){
