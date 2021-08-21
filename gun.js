@@ -395,7 +395,7 @@
 				if(!(tmp = id._)){ /*console.log("TODO: handle ack id.");*/ return }
 				tmp.acks = (tmp.acks||0) + 1;
 				if(0 == tmp.stun && tmp.acks == tmp.all){ // TODO: if ack is synchronous this may not work?
-					root && root.on('in', {'@': tmp['#'], err: msg.err, ok: 'shard'});
+					root && root.on('in', {'@': tmp['#'], err: msg.err, ok: msg.err? u : 'shard'});
 					return;
 				}
 				if(msg.err){ msg['@'] = tmp['#'] }
@@ -1332,10 +1332,10 @@
 						
 						//console.log(setTimeout.turn.s.length, 'stacks', parseFloat((-(LT - (LT = +new Date))/1000).toFixed(3)), 'sec', parseFloat(((LT-ST)/1000 / 60).toFixed(1)), 'up', stat.peers||0, 'peers', stat.has||0, 'has', stat.memhused||0, stat.memused||0, stat.memax||0, 'heap mem max');
 					}catch(e){ console.log('DBG err', e) }}*/
-
 					hear.d += raw.length||0 ; ++hear.c } // STATS!
 				var S = peer.SH = +new Date;
 				var tmp = raw[0], msg;
+				console.log("hear:", ((peer.wire||'').headers||'').origin, raw.slice && raw.slice(0,200)); //tc-iamunique-tc-package-ds1
 				if('[' === tmp){
 					parse(raw, function(err, msg){
 						if(err || !msg){ return mesh.say({dam: '!', err: "DAM JSON parse error."}, peer) }
@@ -1364,6 +1364,7 @@
 				}
 			}
 			hear.one = function(msg, peer, S){ // S here is temporary! Undo.
+				if(msg.put){ if(!msg.put['tc-iamunique-tc-package-ds1']){ return } } // isolate?
 				var id, hash, tmp, ash, DBG;
 				if(msg.DBG){ msg.DBG = DBG = {DBG: msg.DBG} }
 				DBG && (DBG.h = S);
